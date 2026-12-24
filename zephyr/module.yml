@@ -1,0 +1,6 @@
+name: keyloom-layer-colors
+build:
+  cmake: keyloom
+  kconfig: keyloom/Kconfig
+  settings:
+    dts_root: keyloom

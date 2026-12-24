@@ -1,3 +1,4 @@
+// Updated by Keyloom on 2026-12-24 23:34: changed keys, layer names and Keyloom's blocks.
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 25
 #include <dt-bindings/zmk/mouse.h>
 #include <input/processors.dtsi>
@@ -48,6 +49,38 @@
     };
 
     behaviors {
+        // keyloom:begin layer-keys (written by Keyloom; replaced on its next export)
+        // MAiN-LAYER: tap: switch to layer 0 · hold: layer 10 · double tap: switch to layer 3
+        kl_hold_tap_0: keyloom_hold_tap_0 {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <150>;
+            bindings = <&mo>, <&to>;
+        };
+        kl_layer_key_0: keyloom_layer_key_0 {
+            compatible = "zmk,behavior-tap-dance";
+            display-name = "MAiN-LAYER";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kl_hold_tap_0 10 0>, <&to 3>;
+        };
+        // 2'LAYER: tap: switch to layer 6 · hold: layer 1 · double tap: switch to layer 9
+        kl_hold_tap_1: keyloom_hold_tap_1 {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <150>;
+            bindings = <&mo>, <&to>;
+        };
+        kl_layer_key_1: keyloom_layer_key_1 {
+            compatible = "zmk,behavior-tap-dance";
+            display-name = "2'LAYER";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kl_hold_tap_1 1 6>, <&to 9>;
+        };
+        // keyloom:end layer-keys
     };
 
     macros {
@@ -87,17 +120,80 @@
         };
     };
 
+    // keyloom:begin layer-colors (written by Keyloom; replaced on its next export)
+    keyloom_layer_colors {
+        compatible = "zmk,keyloom-layer-colors";
+        underglow = <&rgb_ug>;
+        layer_0 {
+            layer = <0>;  // MAiN
+            color = <83 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_1 {
+            layer = <1>;  // Fn/NAV
+            color = <190 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_2 {
+            layer = <2>;  // layer 2
+            color = <162 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_3 {
+            layer = <3>;  // SYMBL
+            color = <235 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_4 {
+            layer = <4>;  // layer 4
+            color = <24 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_5 {
+            layer = <5>;  // QWERTY
+            color = <0 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_6 {
+            layer = <6>;  // MATHs
+            color = <60 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_7 {
+            layer = <7>;  // MEDiA
+            color = <329 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_8 {
+            layer = <8>;  // layer 8
+            color = <124 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_9 {
+            layer = <9>;  // ShortCUTs
+            color = <280 100 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+        layer_10 {
+            layer = <10>;  // LAYERs
+            color = <0 0 60>;  // hue 0-359, saturation %, brightness %
+            effect = <1>;  // solid
+        };
+    };
+    // keyloom:end layer-colors
+
     keymap {
         compatible = "zmk,keymap";
 
         layer_0 {
+            display-name = "MAiN";
             bindings = <
-&kp ESC         &kp N1  &kp N2  &kp N3        &kp N4     &kp N5      &kp N6     &kp N7     &kp N8     &kp N9            &kp N0    &kp BACKSPACE
-&kp TAB         &kp Q   &kp W   &kp E         &kp R      &kp T       &kp Y      &kp U      &kp I      &kp O             &kp P     &kp BSLH
-&kp LEFT_SHIFT  &kp A   &kp S   &kp D         &kp F      &kp G       &kp H      &kp J      &kp K      &kp L             &kp SEMI  &kp SQT
-&kp LCTRL       &kp Z   &kp X   &kp C         &kp V      &kp B       &kp N      &kp M      &kp COMMA  &kp LEFT_BRACKET  &kp FSLH  &kp MINUS
-                                &kp LEFT_ALT  &kp SPACE  &to 1       &kp LWIN   &kp SPACE
-                                              &mkp MB1   &mkp MB2    &kp ENTER
+&kp ESC         &kp N1  &kp N2  &kp N3        &kp N4     &kp N5      &kp N6     &kp N7     &kp N8     &kp N9            &kp N0    &none        
+&none           &kp W   &kp F   &kp M         &kp P      &kp V       &kp FSLH      &kp DOT      &kp Q      &kp LS(SQT)             &kp SQT     &kp Z   
+&kl_layer_key_1  &kp R   &kp S   &kp N         &kp T      &kp B       &kp COMMA      &kp A      &kp E      &kp I             &kp H     &kp J  
+&kp RALT        &kp X   &kp C   &kp L         &kp D      &kp G       &kp MINUS      &kp U      &kp O      &kp Y             &kp K     &kl_layer_key_0
+                                &kp RET       &kp TAB    &kp LALT       &kp BSPC   &kp SPACE
+                                              &kp LGUI   &kp LCTRL    &kp LSHFT
             >;
 
             sensor-bindings = <&scroll_vertical_encoder &scroll_vertical_encoder>;
@@ -110,13 +206,14 @@
         };
 
         layer_1 {
+            display-name = "Fn/NAV";
             bindings = <
 &kp F1          &kp F2           &kp F3           &kp F4           &kp F5           &kp F6        &kp F7     &kp F8    &kp F9      &kp F10            &kp F11  &kp F12
-&kp CAPS        &none            &none            &none            &none            &none         &none      &none     &kp UP      &none              &none    &none
-&kp LEFT_SHIFT  &none            &none            &none            &bt BT_NXT       &bt BT_CLR    &none      &kp LEFT  &kp DOWN    &kp RIGHT          &none    &none
-&kp LCTRL       &rgb_ug RGB_BRD  &rgb_ug RGB_BRI  &rgb_ug RGB_EFF  &rgb_ug RGB_TOG  &none         &none      &none     &kp PERIOD  &kp RIGHT_BRACKET  &none    &kp EQUAL
-                                                  &kp LEFT_ALT     &kp SPACE        &to 0         &none      &none
-                                                                   &mkp MB1         &mkp MB2      &kp ENTER
+&bt BT_SEL 0        &bt BT_SEL 1            &bt BT_SEL 2            &bt BT_SEL 3            &bt BT_SEL 4            &bt BT_PRV         &kp HOME      &kp PG_UP     &kp UP      &kp PG_DN              &kp END    &none
+&kl_layer_key_1  &none            &none            &none            &bt BT_NXT       &bt BT_NXT    &none      &kp LEFT  &kp DOWN    &kp RIGHT          &none    &none
+&bt BT_CLR       &rgb_ug RGB_BRD  &rgb_ug RGB_BRI  &rgb_ug RGB_TOG  &none            &studio_unlock         &none      &none     &none       &none              &none    &kl_layer_key_0
+                                                  &mkp LCLK        &mkp RCLK        &mkp MCLK         &kp DEL      &kp SPACE
+                                                                   &mkp MB4         &mkp MB5      &kp LSHFT
             >;
 sensor-bindings = <&scroll_vertical_encoder>,
                  //<&inc_dec_kp A B>;
@@ -128,9 +225,9 @@ sensor-bindings = <&scroll_vertical_encoder>,
         layer_2 {
             bindings = <
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &none     &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &none     &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+&kl_layer_key_1  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &kl_layer_key_0
                         &trans  &trans  &trans    &trans  &trans
                                 &trans  &trans    &trans
             >;
@@ -142,11 +239,12 @@ sensor-bindings = <&scroll_vertical_encoder>,
         };
 
         layer_3 {
+            display-name = "SYMBL";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&none   &kp LS(GRAVE)  &none   &none   &kp LS(N4)  &none     &kp BSLH  &none   &none   &none   &none   &none 
+&none   &none   &none   &none   &kp INT3  &none     &kp LS(BSLH)  &kp LS(SEMI)  &none   &none   &none   &none 
+&kl_layer_key_1  &none   &none   &none   &none   &none     &kp SEMI  &none   &none   &none   &none   &none 
+&none   &none   &none   &none   &none   &none     &none   &none   &none   &none   &none   &kl_layer_key_0
                         &trans  &trans  &trans    &trans  &trans
                                 &trans  &trans    &trans
             >;
@@ -156,41 +254,44 @@ sensor-bindings = <&scroll_vertical_encoder>,
             bindings = <
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&kl_layer_key_1  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &kl_layer_key_0
                         &trans  &trans  &trans    &trans  &trans
                                 &trans  &trans    &trans
             >;
         };
 
         layer_5 {
+            display-name = "QWERTY";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-                        &trans  &trans  &trans    &trans  &trans
-                                &trans  &trans    &trans
+&kp ESC  &kp N1  &kp N2  &kp N3  &kp N4  &kp N5    &kp N6  &kp N7  &kp N8  &kp N9  &kp N0  &kp MINUS
+&trans  &kp Q   &kp W   &kp E   &kp R   &kp T     &kp Y   &kp U   &kp I   &kp O   &kp P   &kp LS(LBKT)
+&kl_layer_key_1  &kp A   &kp S   &kp D   &kp F   &kp G     &kp H   &kp J   &kp K   &kp L   &kp SQT  &kp LS(RBKT)
+&trans  &kp Z   &kp X   &kp C   &kp V   &kp B     &kp N   &kp M   &kp COMMA  &kp DOT  &kp FSLH  &kl_layer_key_0
+                        &kp RET  &kp TAB  &kp LALT    &kp BSPC  &kp SPACE
+                                &kp LGUI  &kp LCTRL    &kp LSHFT
             >;
         };
 
         layer_6 {
+            display-name = "MATHs";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-                        &trans  &trans  &trans    &trans  &trans
-                                &trans  &trans    &trans
+&none   &none   &none   &none   &none   &none     &kp KP_NUM  &kp KP_DIVIDE  &kp KP_MULTIPLY  &kp KP_MINUS  &kp KP_PLUS  &none 
+&none   &none   &kp LS(N5)  &kp LS(N1)  &kp LS(LBKT)  &kp LS(RBKT)    &kp KP_EQUAL  &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp LS(N6)  &none 
+&kl_layer_key_1  &none   &none   &none   &kp LS(N9)  &kp LS(N0)    &kp KP_COMMA  &kp KP_N4  &kp KP_N5  &kp KP_N6  &none   &none 
+&none   &none   &none   &none   &kp LBKT  &kp RBKT    &kp KP_N0  &kp KP_N1  &kp KP_N2  &kp KP_N3  &kp KP_DOT  &kl_layer_key_0
+                        &kp KP_ENTER  &kp TAB  &kp LALT    &kp BSPC  &kp SPACE
+                                &kp RGUI  &kp RCTRL    &kp LSHFT
             >;
         };
 
         layer_7 {
+            display-name = "MEDiA";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&none   &none   &none   &none   &none   &none     &none   &none   &none   &none   &none   &none 
+&none   &none   &none   &none   &none   &none     &kp C_VOL_UP  &none   &none   &none   &none   &none 
+&kl_layer_key_1  &none   &none   &none   &none   &none     &kp C_VOL_DN  &kp C_PP  &kp C_PREV  &kp C_NEXT  &none   &none 
+&none   &kp C_BRI_DN  &kp C_BRI_UP  &none   &none   &none     &kp C_MUTE  &none   &kp C_RW  &kp C_FF  &none   &kl_layer_key_0
                         &trans  &trans  &trans    &trans  &trans
                                 &trans  &trans    &trans
             >;
@@ -200,32 +301,34 @@ sensor-bindings = <&scroll_vertical_encoder>,
             bindings = <
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&kl_layer_key_1  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &kl_layer_key_0
                         &trans  &trans  &trans    &trans  &trans
                                 &trans  &trans    &trans
             >;
         };
 
         layer_9 {
+            display-name = "ShortCUTs";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-                        &trans  &trans  &trans    &trans  &trans
+&kp LC(LS(ESC))  &none   &none   &none   &none   &none     &none   &none   &none   &none   &none   &none 
+&none   &kp LG(W)  &kp LC(F)  &none   &none   &kp LC(V)    &none   &none   &none   &none   &none   &mt LCTRL Z
+&none   &kp LG(R)  &kp LC(S)  &none   &none   &mt LCTRL B    &none   &mt LCTRL A  &kp LG(E)  &mt LCTRL I  &none   &none 
+&none   &kp LC(X)  &kp LC(C)  &none   &none   &none     &none   &mt LCTRL U  &none   &mt LCTRL Y  &none   &kl_layer_key_0
+                        &kp LG(RET)  &kp LG(TAB)  &trans    &kp LG(Q)  &kp LG(SPACE)
                                 &trans  &trans    &trans
             >;
         };
 
         layer_10 {
+            display-name = "LAYERs";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-                        &trans  &trans  &trans    &trans  &trans
-                                &trans  &trans    &trans
+&to 0   &to 1   &to 2   &to 3   &to 4   &to 5     &to 6   &to 7   &to 8   &to 9   &to 10  &none 
+&none   &none   &none   &none   &none   &none     &none   &none   &none   &none   &none   &none 
+&none   &none   &none   &none   &none   &none     &none   &none   &none   &none   &none   &none 
+&none   &none   &none   &none   &none   &none     &none   &none   &none   &none   &none   &kl_layer_key_0
+                        &none   &none   &none     &none   &none 
+                                &none   &none     &none 
             >;
         };
 

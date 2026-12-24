@@ -1,0 +1,27 @@
+# Written by Keyloom
+description: |
+  Underglow colour for each layer (Keyloom). One child node per layer that has a colour.
+
+compatible: "zmk,keyloom-layer-colors"
+
+properties:
+  underglow:
+    type: phandle
+    required: true
+    description: The &rgb_ug behavior. Colours are sent through it so every half changes.
+
+child-binding:
+  description: The colour of one layer
+  properties:
+    layer:
+      type: int
+      required: true
+      description: Layer number, as the keymap counts them
+    color:
+      type: array
+      required: true
+      description: Hue (0-359), saturation (0-100) and brightness (0-100)
+    effect:
+      type: int
+      default: 0
+      description: 0 leaves the effect alone; otherwise ZMK's underglow effect number + 1 (1 solid, 2 breathe)

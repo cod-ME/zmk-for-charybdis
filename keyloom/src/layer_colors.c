@@ -1,0 +1,174 @@
+/*
+ * Keyloom layer colours for ZMK: the RGB underglow follows the active layer.
+ * Written by Keyloom. The colours are set in your keymap (the keyloom_layer_colors node), so this
+ * file doesn't change when they do.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#define DT_DRV_COMPAT zmk_keyloom_layer_colors
+
+#include <zephyr/device.h>
+#include <zephyr/init.h>
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+#include <zephyr/sys/util.h>
+
+#include <dt-bindings/zmk/rgb.h>
+#include <zmk/behavior.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/events/position_state_changed.h>
+#include <zmk/keymap.h>
+#include <zmk/rgb_underglow.h>
+
+LOG_MODULE_REGISTER(keyloom_layer_colors, CONFIG_ZMK_LOG_LEVEL);
+
+#if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
+
+#define KLC_NODE DT_INST(0, DT_DRV_COMPAT)
+
+#ifndef RGB_EFS_CMD
+#define RGB_EFS_CMD 13 /* "select effect" (dt-bindings/zmk/rgb.h); older ZMK has no such command */
+#endif
+
+struct klc_entry {
+    uint8_t layer;
+    uint16_t hue;   /* 0-359 */
+    uint8_t sat;    /* 0-100 */
+    uint8_t brt;    /* 0-100 */
+    uint8_t effect; /* 0: leave the effect alone; otherwise ZMK's effect number + 1 */
+};
+
+#define KLC_ENTRY(child)                                                                           \
+    {                                                                                              \
+        .layer = DT_PROP(child, layer),                                                            \
+        .hue = DT_PROP_BY_IDX(child, color, 0),                                                    \
+        .sat = DT_PROP_BY_IDX(child, color, 1),                                                    \
+        .brt = DT_PROP_BY_IDX(child, color, 2),                                                    \
+        .effect = DT_PROP_OR(child, effect, 0),                                                    \
+    },
+
+static const struct klc_entry klc_entries[] = {DT_FOREACH_CHILD(KLC_NODE, KLC_ENTRY)};
+
+/* what the user had before a coloured layer took over */
+static struct {
+    bool saved;
+    bool effect_changed;
+    struct zmk_led_hsb color;
+    int effect;
+} klc_user;
+
+static const struct klc_entry *klc_shown;
+static int klc_effect_now = -1; /* the effect last set, so it's only changed (and saved) when needed */
+
+static void klc_send(uint32_t cmd, uint32_t value);
+
+static void klc_set_effect(int effect) {
+    if (effect != klc_effect_now) {
+        klc_send(RGB_EFS_CMD, (uint32_t)effect);
+        klc_effect_now = effect;
+    }
+}
+
+static void klc_send(uint32_t cmd, uint32_t value) {
+    /* run &rgb_ug like a key would: ZMK sends it to every half of a split keyboard */
+    struct zmk_behavior_binding binding = {
+        .behavior_dev = DEVICE_DT_NAME(DT_PHANDLE(KLC_NODE, underglow)),
+        .param1 = cmd,
+        .param2 = value,
+    };
+    struct zmk_behavior_binding_event event = {
+        .layer = 0,
+        .position = INT32_MAX,
+        .timestamp = k_uptime_get(),
+#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+        .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
+#endif
+    };
+    int err = zmk_behavior_invoke_binding(&binding, event, true);
+    if (err < 0) {
+        LOG_WRN("underglow command %u failed (%d)", cmd, err);
+    }
+    zmk_behavior_invoke_binding(&binding, event, false);
+}
+
+static uint32_t klc_hsb(uint16_t h, uint8_t s, uint8_t b) {
+    return ((uint32_t)h << 16) | ((uint32_t)s << 8) | (uint32_t)b;
+}
+
+static const struct klc_entry *klc_pick(void) {
+    uint8_t top = zmk_keymap_highest_layer_active();
+    const struct klc_entry *best = NULL;
+    for (size_t i = 0; i < ARRAY_SIZE(klc_entries); i++) {
+        const struct klc_entry *e = &klc_entries[i];
+        if (e->layer == top) {
+            return e;
+        }
+        if (zmk_keymap_layer_active(e->layer) && (best == NULL || e->layer > best->layer)) {
+            best = e;
+        }
+    }
+    return best;
+}
+
+static void klc_apply(bool force) {
+    const struct klc_entry *e = klc_pick();
+    if (e == klc_shown && !force) {
+        return;
+    }
+    if (e != NULL) {
+        if (!klc_user.saved) {
+            klc_user.color = zmk_rgb_underglow_calc_hue(0);
+            klc_user.effect = zmk_rgb_underglow_calc_effect(0);
+            klc_user.saved = true;
+            klc_user.effect_changed = false;
+            klc_effect_now = klc_user.effect;
+        }
+        if (e->effect > 0) {
+            klc_set_effect(e->effect - 1);
+            klc_user.effect_changed = true;
+        }
+        klc_send(RGB_COLOR_HSB_CMD, klc_hsb(e->hue, e->sat, e->brt));
+    } else if (klc_user.saved) {
+        if (klc_user.effect_changed) {
+            klc_set_effect(klc_user.effect);
+        }
+        klc_send(RGB_COLOR_HSB_CMD, klc_hsb(klc_user.color.h, klc_user.color.s, klc_user.color.b));
+        klc_user.saved = false;
+    }
+    klc_shown = e;
+}
+
+static void klc_change_cb(struct k_work *work) { klc_apply(false); }
+static K_WORK_DEFINE(klc_change, klc_change_cb);
+
+static int klc_resyncs;
+static void klc_resync_cb(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(klc_resync, klc_resync_cb);
+static void klc_resync_cb(struct k_work *work) {
+    /* shortly after start-up, and again once the other half has had time to connect */
+    klc_apply(true);
+    if (++klc_resyncs < 2) {
+        k_work_schedule(&klc_resync, K_SECONDS(25));
+    }
+}
+
+static int klc_listener(const zmk_event_t *eh) {
+    if (as_zmk_layer_state_changed(eh) != NULL) {
+        k_work_submit(&klc_change);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(keyloom_layer_colors, klc_listener);
+ZMK_SUBSCRIPTION(keyloom_layer_colors, zmk_layer_state_changed);
+
+static int klc_init(void) {
+    k_work_schedule(&klc_resync, K_SECONDS(5));
+    return 0;
+}
+
+SYS_INIT(klc_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+
+#endif /* DT_HAS_COMPAT_STATUS_OKAY */
