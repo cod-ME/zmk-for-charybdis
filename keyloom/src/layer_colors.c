@@ -13,6 +13,9 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h>
+#if IS_ENABLED(CONFIG_BT)
+#include <zephyr/bluetooth/conn.h>
+#endif
 
 #include <dt-bindings/zmk/rgb.h>
 #include <zmk/behavior.h>
@@ -78,19 +81,9 @@ static struct {
 } klc_user;
 
 static const struct klc_entry *klc_shown;
-static int klc_effect_now = -1; /* the effect last set, so it's only changed (and saved) when needed */
-
-static void klc_send(uint32_t cmd, uint32_t value);
-
-static void klc_set_effect(int effect) {
-    if (effect != klc_effect_now) {
-        klc_send(RGB_EFS_CMD, (uint32_t)effect);
-        klc_effect_now = effect;
-    }
-}
 
 static void klc_send(uint32_t cmd, uint32_t value) {
-    /* run &rgb_ug like a key would: ZMK sends it to every half of a split keyboard */
+    /* run &rgb_ug on this half, then send it to the other half(s) of a split keyboard */
     struct zmk_behavior_binding binding = {
         .behavior_dev = DEVICE_DT_NAME(DT_PHANDLE(KLC_NODE, underglow)),
         .param1 = cmd,
@@ -110,9 +103,10 @@ static void klc_send(uint32_t cmd, uint32_t value) {
     }
     zmk_behavior_invoke_binding(&binding, event, false);
 #ifdef KLC_SPLIT_INVOKE
+    /* only the press: a release does nothing for &rgb_ug, and ZMK queues just a few messages for
+     * the other half, dropping the oldest when it's full */
     for (int i = 0; i < KLC_PERIPHERALS; i++) {
         KLC_SPLIT_INVOKE(i, &binding, event, true);
-        KLC_SPLIT_INVOKE(i, &binding, event, false);
     }
 #endif
 }
@@ -147,16 +141,18 @@ static void klc_apply(bool force) {
             klc_user.effect = zmk_rgb_underglow_calc_effect(0);
             klc_user.saved = true;
             klc_user.effect_changed = false;
-            klc_effect_now = klc_user.effect;
         }
+        /* always send the effect with the colour: the other half may have missed an earlier one
+         * (e.g. while it was still connecting), and on it a colour alone does nothing visible under
+         * spectrum or swirl */
         if (e->effect > 0) {
-            klc_set_effect(e->effect - 1);
+            klc_send(RGB_EFS_CMD, e->effect - 1);
             klc_user.effect_changed = true;
         }
         klc_send(RGB_COLOR_HSB_CMD, klc_hsb(e->hue, e->sat, e->brt));
     } else if (klc_user.saved) {
         if (klc_user.effect_changed) {
-            klc_set_effect(klc_user.effect);
+            klc_send(RGB_EFS_CMD, (uint32_t)klc_user.effect);
         }
         klc_send(RGB_COLOR_HSB_CMD, klc_hsb(klc_user.color.h, klc_user.color.s, klc_user.color.b));
         klc_user.saved = false;
@@ -167,16 +163,36 @@ static void klc_apply(bool force) {
 static void klc_change_cb(struct k_work *work) { klc_apply(false); }
 static K_WORK_DEFINE(klc_change, klc_change_cb);
 
-static int klc_resyncs;
+/* Send the current colour and effect again a few times after start-up and after each Bluetooth
+ * connection: ZMK drops what it sends to a half until that half's connection is fully set up, and a
+ * half that wakes from sleep comes back with its own saved effect. */
+static const uint8_t klc_resync_after_s[] = {3, 5, 7};
+static int klc_resyncs = ARRAY_SIZE(klc_resync_after_s);
 static void klc_resync_cb(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(klc_resync, klc_resync_cb);
 static void klc_resync_cb(struct k_work *work) {
-    /* shortly after start-up, and again once the other half has had time to connect */
     klc_apply(true);
-    if (++klc_resyncs < 2) {
-        k_work_schedule(&klc_resync, K_SECONDS(25));
+    if (++klc_resyncs < (int)ARRAY_SIZE(klc_resync_after_s)) {
+        k_work_schedule(&klc_resync, K_SECONDS(klc_resync_after_s[klc_resyncs]));
     }
 }
+
+static void klc_resync_soon(void) {
+    klc_resyncs = 0;
+    k_work_reschedule(&klc_resync, K_SECONDS(klc_resync_after_s[0]));
+}
+
+#if IS_ENABLED(CONFIG_BT)
+static void klc_connected(struct bt_conn *conn, uint8_t err) {
+    if (!err) {
+        klc_resync_soon();
+    }
+}
+
+BT_CONN_CB_DEFINE(klc_conn_callbacks) = {
+    .connected = klc_connected,
+};
+#endif
 
 static int klc_listener(const zmk_event_t *eh) {
     if (as_zmk_layer_state_changed(eh) != NULL) {
@@ -189,7 +205,7 @@ ZMK_LISTENER(keyloom_layer_colors, klc_listener);
 ZMK_SUBSCRIPTION(keyloom_layer_colors, zmk_layer_state_changed);
 
 static int klc_init(void) {
-    k_work_schedule(&klc_resync, K_SECONDS(5));
+    klc_resync_soon();
     return 0;
 }
 
