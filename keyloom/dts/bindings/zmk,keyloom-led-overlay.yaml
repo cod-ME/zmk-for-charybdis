@@ -1,0 +1,26 @@
+# Written by Keyloom
+description: |
+  An LED strip that passes everything on to a real one, and can paint single LEDs over it (Keyloom).
+  Make it the zmk,underglow chosen node.
+
+compatible: "zmk,keyloom-led-overlay"
+
+include: base.yaml
+
+properties:
+  strip:
+    type: phandle
+    required: true
+    description: The real LED strip
+  chain-length:
+    type: int
+    required: true
+    description: Number of LEDs; on a split keyboard, of the half that has more
+  active-color:
+    type: array
+    default: [0, 0, 60]
+    description: Selected Bluetooth slot - hue (0-359), saturation (0-100), brightness (0-100)
+  connected-color:
+    type: array
+    default: [120, 100, 60]
+    description: Other connected slots - hue (0-359), saturation (0-100), brightness (0-100)

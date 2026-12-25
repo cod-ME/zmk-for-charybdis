@@ -1,0 +1,14 @@
+# Written by Keyloom
+description: |
+  Bluetooth keys that show their slot (Keyloom). As a key, &kl_led starts the one-time LED setup.
+  The node's name must be at most 8 characters, or it can't be sent to the other half.
+
+compatible: "zmk,behavior-keyloom-leds"
+
+include: zero_param.yaml
+
+properties:
+  bt:
+    type: phandle
+    required: true
+    description: The &bt behavior, to recognise the BT_SEL keys

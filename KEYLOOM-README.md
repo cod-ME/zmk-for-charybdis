@@ -1,8 +1,15 @@
 # Keyloom update for XI-MK1_2
 
-Written by Keyloom on 2026-12-25 10:02. Copy these files into your zmk-config
-repository (keeping the folders), commit and push. GitHub Actions builds new firmware; download
-it from the Actions tab and flash it.
+Written by Keyloom on 2026-12-25 10:31. Copy these files into your zmk-config
+repository (keeping the folders), then commit and push **including the new files**:
+
+    git add -A
+    git commit -m "Keyloom update"
+    git push
+
+(`git commit -a` on its own skips files that are new to the repository, and the build then fails
+with "lacks binding".) GitHub Actions builds new firmware; download it from the Actions tab and
+flash it.
 
 * `config/charybdis.keymap`: your keymap with the changes from Keyloom.
 * `keyloom/`: Keyloom's lighting module (C code, Kconfig, devicetree bindings).
