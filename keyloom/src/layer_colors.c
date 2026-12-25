@@ -27,24 +27,6 @@
 
 LOG_MODULE_REGISTER(keyloom_layer_colors, CONFIG_ZMK_LOG_LEVEL);
 
-/* Sending a behavior to the other halves. zmk_behavior_invoke_binding() only does this itself in newer
- * ZMK; in v0.3 only real key presses are forwarded, so send it explicitly as well (the commands are
- * absolute, so getting one twice does no harm). */
-#if IS_ENABLED(CONFIG_ZMK_SPLIT) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-#if __has_include(<zmk/split/central.h>)
-#include <zmk/split/central.h>
-#define KLC_SPLIT_INVOKE zmk_split_central_invoke_behavior
-#elif __has_include(<zmk/split/bluetooth/central.h>)
-#include <zmk/split/bluetooth/central.h>
-#define KLC_SPLIT_INVOKE zmk_split_bt_invoke_behavior
-#endif
-#endif
-#ifdef CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
-#define KLC_PERIPHERALS CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
-#else
-#define KLC_PERIPHERALS 1
-#endif
-
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
 #define KLC_NODE DT_INST(0, DT_DRV_COMPAT)
@@ -83,7 +65,8 @@ static struct {
 static const struct klc_entry *klc_shown;
 
 static void klc_send(uint32_t cmd, uint32_t value) {
-    /* run &rgb_ug on this half, then send it to the other half(s) of a split keyboard */
+    /* &rgb_ug is a "global" behavior, so ZMK runs it here and sends it to every other half. Only the
+     * press: a release does nothing for it, and ZMK queues just a few messages for the other halves. */
     struct zmk_behavior_binding binding = {
         .behavior_dev = DEVICE_DT_NAME(DT_PHANDLE(KLC_NODE, underglow)),
         .param1 = cmd,
@@ -101,14 +84,6 @@ static void klc_send(uint32_t cmd, uint32_t value) {
     if (err < 0) {
         LOG_WRN("underglow command %u failed (%d)", cmd, err);
     }
-    zmk_behavior_invoke_binding(&binding, event, false);
-#ifdef KLC_SPLIT_INVOKE
-    /* only the press: a release does nothing for &rgb_ug, and ZMK queues just a few messages for
-     * the other half, dropping the oldest when it's full */
-    for (int i = 0; i < KLC_PERIPHERALS; i++) {
-        KLC_SPLIT_INVOKE(i, &binding, event, true);
-    }
-#endif
 }
 
 static uint32_t klc_hsb(uint16_t h, uint8_t s, uint8_t b) {
@@ -116,7 +91,7 @@ static uint32_t klc_hsb(uint16_t h, uint8_t s, uint8_t b) {
 }
 
 static const struct klc_entry *klc_pick(void) {
-    uint8_t top = zmk_keymap_highest_layer_active();
+    zmk_keymap_layer_id_t top = zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active());
     const struct klc_entry *best = NULL;
     for (size_t i = 0; i < ARRAY_SIZE(klc_entries); i++) {
         const struct klc_entry *e = &klc_entries[i];

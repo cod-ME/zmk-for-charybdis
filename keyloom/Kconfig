@@ -1,5 +1,7 @@
-# Written by Keyloom: underglow colour for each layer
+# Written by Keyloom. Each part turns itself on when its node is in the keymap.
 DT_COMPAT_ZMK_KEYLOOM_LAYER_COLORS := zmk,keyloom-layer-colors
+DT_COMPAT_ZMK_KEYLOOM_LED_OVERLAY := zmk,keyloom-led-overlay
+DT_COMPAT_ZMK_BEHAVIOR_KEYLOOM_LEDS := zmk,behavior-keyloom-leds
 
 config KEYLOOM_LAYER_COLORS
 	bool "Keyloom: underglow colour for each layer"
@@ -7,5 +9,19 @@ config KEYLOOM_LAYER_COLORS
 	depends on ZMK_RGB_UNDERGLOW
 	depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
 	help
-	  Turned on by itself when the keymap has a keyloom_layer_colors node. Runs on the
-	  central half only and sends each colour to every half through &rgb_ug.
+	  Runs on the central half only and sends each colour to every half through &rgb_ug.
+
+config KEYLOOM_LED_OVERLAY
+	bool "Keyloom: paint single LEDs over the underglow"
+	default $(dt_compat_enabled,$(DT_COMPAT_ZMK_KEYLOOM_LED_OVERLAY))
+	depends on ZMK_RGB_UNDERGLOW
+
+config KEYLOOM_LED_OVERLAY_INIT_PRIORITY
+	int "Init priority of the LED overlay (after the real LED strip)"
+	default 95
+	depends on KEYLOOM_LED_OVERLAY
+
+config KEYLOOM_BT_KEYS
+	bool "Keyloom: Bluetooth keys show their slot"
+	default $(dt_compat_enabled,$(DT_COMPAT_ZMK_BEHAVIOR_KEYLOOM_LEDS))
+	depends on KEYLOOM_LED_OVERLAY && ZMK_BLE

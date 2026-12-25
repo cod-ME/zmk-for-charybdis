@@ -1,4 +1,4 @@
-// Updated by Keyloom on 2026-12-25 09:49: changed keys, layer names and Keyloom's blocks.
+// Updated by Keyloom on 2026-12-25 10:02: changed keys, layer names and Keyloom's blocks.
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 25
 #include <dt-bindings/zmk/mouse.h>
 #include <input/processors.dtsi>
@@ -146,7 +146,7 @@
         };
         layer_4 {
             layer = <4>;  // layer 4
-            color = <0 59 60>;  // hue 0-359, saturation %, brightness %
+            color = <24 100 60>;  // hue 0-359, saturation %, brightness %
             effect = <1>;  // solid
         };
         layer_5 {
@@ -156,7 +156,7 @@
         };
         layer_6 {
             layer = <6>;  // MATHs
-            color = <35 100 60>;  // hue 0-359, saturation %, brightness %
+            color = <60 100 60>;  // hue 0-359, saturation %, brightness %
             effect = <1>;  // solid
         };
         layer_7 {
@@ -181,6 +181,25 @@
         };
     };
     // keyloom:end layer-colors
+
+    // keyloom:begin bt-keys (written by Keyloom; replaced on its next export)
+    chosen {
+        zmk,underglow = &kl_strip;  // ZMK draws on Keyloom's strip, which passes it on
+    };
+    kl_strip: keyloom_led_overlay {
+        compatible = "zmk,keyloom-led-overlay";
+        strip = <&led_strip>;
+        chain-length = <29>;  // LEDs on the half that has more
+        active-color = <0 0 60>;  // selected slot: hue 0-359, saturation %, brightness %
+        connected-color = <120 100 60>;  // other connected slots
+    };
+    kl_led: kl_led {
+        compatible = "zmk,behavior-keyloom-leds";
+        display-name = "LED setup";
+        #binding-cells = <0>;
+        bt = <&bt>;
+    };
+    // keyloom:end bt-keys
 
     keymap {
         compatible = "zmk,keymap";
@@ -211,7 +230,7 @@
 &kp F1          &kp F2           &kp F3           &kp F4           &kp F5           &kp F6        &kp F7     &kp F8    &kp F9      &kp F10            &kp F11  &kp F12
 &bt BT_SEL 0        &bt BT_SEL 1            &bt BT_SEL 2            &bt BT_SEL 3            &bt BT_SEL 4            &bt BT_PRV         &kp HOME      &kp PG_UP     &kp UP      &kp PG_DN              &kp END    &none
 &kl_layer_key_1  &none            &none            &none            &bt BT_NXT       &bt BT_NXT    &none      &kp LEFT  &kp DOWN    &kp RIGHT          &none    &none
-&bt BT_CLR       &rgb_ug RGB_BRD  &rgb_ug RGB_BRI  &rgb_ug RGB_TOG  &none            &studio_unlock         &none      &none     &none       &none              &none    &kl_layer_key_0
+&bt BT_CLR       &rgb_ug RGB_BRD  &rgb_ug RGB_BRI  &rgb_ug RGB_TOG  &kl_led            &studio_unlock         &none      &none     &none       &none              &none    &kl_layer_key_0
                                                   &mkp LCLK        &mkp RCLK        &mkp MCLK         &kp DEL      &kp SPACE
                                                                    &mkp MB4         &mkp MB5      &kp LSHFT
             >;
