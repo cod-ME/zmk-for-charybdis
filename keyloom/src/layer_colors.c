@@ -24,6 +24,24 @@
 
 LOG_MODULE_REGISTER(keyloom_layer_colors, CONFIG_ZMK_LOG_LEVEL);
 
+/* Sending a behavior to the other halves. zmk_behavior_invoke_binding() only does this itself in newer
+ * ZMK; in v0.3 only real key presses are forwarded, so send it explicitly as well (the commands are
+ * absolute, so getting one twice does no harm). */
+#if IS_ENABLED(CONFIG_ZMK_SPLIT) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#if __has_include(<zmk/split/central.h>)
+#include <zmk/split/central.h>
+#define KLC_SPLIT_INVOKE zmk_split_central_invoke_behavior
+#elif __has_include(<zmk/split/bluetooth/central.h>)
+#include <zmk/split/bluetooth/central.h>
+#define KLC_SPLIT_INVOKE zmk_split_bt_invoke_behavior
+#endif
+#endif
+#ifdef CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
+#define KLC_PERIPHERALS CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
+#else
+#define KLC_PERIPHERALS 1
+#endif
+
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
 #define KLC_NODE DT_INST(0, DT_DRV_COMPAT)
@@ -91,6 +109,12 @@ static void klc_send(uint32_t cmd, uint32_t value) {
         LOG_WRN("underglow command %u failed (%d)", cmd, err);
     }
     zmk_behavior_invoke_binding(&binding, event, false);
+#ifdef KLC_SPLIT_INVOKE
+    for (int i = 0; i < KLC_PERIPHERALS; i++) {
+        KLC_SPLIT_INVOKE(i, &binding, event, true);
+        KLC_SPLIT_INVOKE(i, &binding, event, false);
+    }
+#endif
 }
 
 static uint32_t klc_hsb(uint16_t h, uint8_t s, uint8_t b) {
