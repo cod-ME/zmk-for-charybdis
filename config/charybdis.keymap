@@ -1,4 +1,4 @@
-// Updated by Keyloom on 2026-12-24 23:34: changed keys, layer names and Keyloom's blocks.
+// Updated by Keyloom on 2026-12-25 09:49: changed keys, layer names and Keyloom's blocks.
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 25
 #include <dt-bindings/zmk/mouse.h>
 #include <input/processors.dtsi>
@@ -146,7 +146,7 @@
         };
         layer_4 {
             layer = <4>;  // layer 4
-            color = <24 100 60>;  // hue 0-359, saturation %, brightness %
+            color = <0 59 60>;  // hue 0-359, saturation %, brightness %
             effect = <1>;  // solid
         };
         layer_5 {
@@ -156,7 +156,7 @@
         };
         layer_6 {
             layer = <6>;  // MATHs
-            color = <60 100 60>;  // hue 0-359, saturation %, brightness %
+            color = <35 100 60>;  // hue 0-359, saturation %, brightness %
             effect = <1>;  // solid
         };
         layer_7 {

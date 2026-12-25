@@ -1,6 +1,6 @@
 # Keyloom update for XI-MK1_2
 
-Written by Keyloom on 2026-12-24 23:34. Copy these files into your zmk-config
+Written by Keyloom on 2026-12-25 09:49. Copy these files into your zmk-config
 repository (keeping the folders), commit and push. GitHub Actions builds new firmware; download
 it from the Actions tab and flash it.
 
@@ -28,4 +28,5 @@ already match).
 
 ## Check
 
-* Updated your keymap: 392 key(s) rewritten, the rest kept as you wrote it.
+* Updated your keymap: 0 key(s) rewritten, the rest kept as you wrote it.
+* Your zephyr/module.yml already builds its own code, so Keyloom didn't change it. Add `add_subdirectory(keyloom)` to the CMakeLists.txt it names and `rsource "keyloom/Kconfig"` to its Kconfig.
